@@ -15,21 +15,20 @@ Places near BNSF, CSX, Norfolk Southern, CN or CPKC lines help most. If you hear
 - One RTL-SDR that no other program uses during the recording
 - An antenna that works near 220 MHz: a discone or wideband scanner antenna is good. ADS-B and 700/800 MHz antennas are poor
 - 1 GB of free disk space for the recording. It will probably use much less: a test made about 1 MB per hour.
-  Building the image needs some GB more
+  The image is a download of about 45 MB and uses about 175 MB
 
 ## Record
 
 If `docker` says "permission denied", put `sudo` in front of each `docker` command.
 
-1. Get the kit, build it and make your settings file. There is no ready image yet, so your computer builds it: some minutes
-   on a desktop computer, much longer on a Raspberry Pi.
+1. Get the kit and make your settings file:
 
    ```sh
    git clone https://github.com/jschmall/itc-capture.git && cd itc-capture
-   docker build -t itc-capture:latest .
    cp settings.env.example settings.env
    mkdir -p captures
    nano settings.env
+   docker compose pull
    ```
 
 2. Check that you hear something (5 minutes, saves nothing):
@@ -74,6 +73,7 @@ use that band near you, their transmissions, voice too, can be in it. Skip this 
 not published. Results that are published are about the railroads: ID ranges, channels and signal codes.
 
 The kit only receives. Its container has no network access (`network_mode: none`), so it cannot send anything.
+Only Docker uses the internet, to download the image.
 To look inside a file: `tar xzf FILE.tar.gz`, then `zcat packets-001.jsonl.gz | head`, and read `summary.txt`.
 
 ## Problems
@@ -84,12 +84,20 @@ To look inside a file: `tar xzf FILE.tar.gz`, then `zcat packets-001.jsonl.gz | 
 | The dongle is busy, but no program uses it | The TV driver has it: `sudo modprobe -r dvb_usb_rtl28xxu` |
 | "No ITC heard" | Move the antenna up or outside, try `GAIN=20`, `30` and `40` (with an amplifier, start low), and set `CHECK_MINUTES=30` in `settings.env` |
 | Few packets, and you use an amplifier or live near a strong transmitter | The dongle can be overloaded: try a lower gain, for example `GAIN=20`, and compare two checks |
+| The image does not download | Build it yourself: see "For maintainers" |
 | "PLL not locked!" at the start, or "User cancel" after a raw recording | Normal. Ignore it |
 | "This computer cannot keep up" | Set `CHANNELS=usual` |
 
 ## For maintainers
 
 The image is the fredd decoder of fredhub (0.26.0) plus `capture.py`, on Debian. Docker reads the fredhub source from its Git URL.
+
+Build it yourself (some minutes on a desktop computer, much longer on a Raspberry Pi, and some GB of disk space):
+
+```sh
+docker build -t itc-capture:latest .
+export CAPTURE_IMAGE=itc-capture:latest     # docker compose then uses your image, in this terminal
+```
 
 Test without a radio, with a made-up capture (18 packets):
 

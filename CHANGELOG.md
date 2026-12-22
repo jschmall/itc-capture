@@ -11,6 +11,8 @@ changed setting) and **Update** (something to do).
 ## [Unreleased]
 
 ### Added
+- **Update:** a ready image for amd64 and arm64: `docker compose pull` downloads it, and you do not need to build it. To keep
+  using your own build, set `CAPTURE_IMAGE=itc-capture:latest`.
 - `LICENSES.md`: the licences of the software in the image.
 
 ### Changed
