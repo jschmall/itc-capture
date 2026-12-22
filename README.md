@@ -14,13 +14,19 @@ Places near BNSF, CSX, Norfolk Southern, CN or CPKC lines help most. If you hear
 - A computer with Linux and Docker (amd64, or arm64 such as a Raspberry Pi with a 64-bit system)
 - One RTL-SDR that no other program uses during the recording
 - An antenna that works near 220 MHz: a discone or wideband scanner antenna is good. ADS-B and 700/800 MHz antennas are poor
-- 2 GB of free disk space
+- 2 GB of free disk space (and some GB more while you build the image)
 
 ## Record
 
-1. Get this repository, then make your settings file:
+If `docker` says "permission denied", put `sudo` in front of each `docker` command.
+
+1. Get the kit, build it and make your settings file. There is no ready image yet, so your computer builds it: some minutes
+   on a desktop computer, much longer on a Raspberry Pi.
 
    ```sh
+   git clone https://github.com/jschmall/itc-capture.git && cd itc-capture
+   docker build -f docker/Dockerfile --target fredd -t fredd:0.25.0 "https://github.com/jschmall/fredhub.git#v0.25.0"
+   docker build -t itc-capture:latest .
    cp settings.env.example settings.env
    mkdir -p captures
    nano settings.env
@@ -71,19 +77,14 @@ To look inside a file: `tar xzf FILE.tar.gz`, then `zcat packets-001.jsonl.gz | 
 
 | Problem | Try |
 |---|---|
-| "The receiver does not start" | Stop other programs that use the dongle. With more than one dongle, set `INPUT=rtlsdr:SERIAL` |
+| "The receiver does not start" | Stop other programs that use the dongle. With more than one dongle, the log lists them: set `INPUT=rtlsdr:index=N` |
 | The dongle is busy, but no program uses it | The TV driver has it: `sudo modprobe -r dvb_usb_rtl28xxu` |
 | "No ITC heard" | Move the antenna up or outside, set `GAIN=30` or `40`, and set `CHECK_MINUTES=30` in `settings.env` |
 | "This computer cannot keep up" | Set `CHANNELS=usual` |
 
 ## For maintainers
 
-The image is the fredd decoder of fredhub plus `capture.py`. Build both (Docker reads the fredhub source from its Git URL):
-
-```sh
-docker build -f docker/Dockerfile --target fredd -t fredd:0.25.0 "$FREDHUB_GIT_URL#v0.25.0"
-docker build -t itc-capture:latest .
-```
+The image is the fredd decoder of fredhub plus `capture.py`. Docker reads the fredhub source from its Git URL.
 
 Test without a radio, with `synth.cu8` from the example `itc_synth` in the fredhub repository (a made-up region, 18 packets):
 

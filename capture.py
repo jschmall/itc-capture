@@ -54,6 +54,13 @@ def stamp():
     return dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
 
+def hide_serials(line):
+    """People paste logs in public places. The index and the model stay: INPUT=rtlsdr:index=N selects a dongle."""
+    line = re.sub(r"= serial \S+", "= serial (hidden)", line)
+    line = re.sub(r"\(serial [^)]*\)", "(serial hidden)", line)
+    return re.sub(r"serial number '[^']*'", "serial number (hidden)", line)
+
+
 def nickname():
     return re.sub(r"[^A-Za-z0-9_-]+", "-", env("NICKNAME", "anonymous")).strip("-")[:40] or "anonymous"
 
@@ -207,7 +214,7 @@ def listen(seconds, packets=None, stats_file=None):
                         stats_file.write(json.dumps(m, separators=(",", ":")) + "\n")
                         stats_file.flush()
                 else:
-                    say("  " + line)
+                    say("  " + hide_serials(line))
 
         threads = [threading.Thread(target=f, daemon=True) for f in (out, err)]
         for t in threads:
@@ -240,11 +247,25 @@ def listen(seconds, packets=None, stats_file=None):
     return s, stats, restarts
 
 
+def speed(stats):
+    """(processing speed, part of the time with lost samples), or None when there is too little to judge.
+
+    Leaves out the first line (start-up) and short ones: fredd's last line at shutdown covers only a moment.
+    """
+    full = [(x["interval_s"], x["realtime"], x.get("overflows", 0)) for x in stats
+            if isinstance(x.get("realtime"), (int, float)) and x.get("interval_s", 0) >= 15]
+    if len(full) < 2:
+        return None
+    use = full[1:]
+    rate = sum(i * r for i, r, _ in use) / sum(i for i, _, _ in use)
+    lossy = sum(b[2] > a[2] for a, b in zip(full, use))
+    return rate, lossy / len(use)
+
+
 def slow(stats):
-    """True when the computer did not keep up with the dongle."""
-    r = [x["realtime"] for x in stats[1:] if isinstance(x.get("realtime"), (int, float))]
-    lost = stats[-1].get("overflows", 0) if stats else 0
-    return bool(r) and (sum(r) / len(r) < 0.97 or lost > 0)
+    """True when the computer did not keep up with the dongle. One short USB loss in a long run is not that."""
+    x = speed(stats)
+    return x is not None and (x[0] < 0.97 or x[1] > 0.1)
 
 
 def check():
@@ -255,14 +276,18 @@ def check():
     if not stats and not s.packets:
         say("RESULT: the receiver did not run. See the lines above.")
         return 1
-    if slow(stats):
-        say("WARNING: this computer cannot keep up, so packets are lost. Set CHANNELS=usual in settings.env.")
+    x = speed(stats)
+    if x:
+        say(f"Processing speed: {x[0]:.2f} (1.00 is good). Samples lost in {x[1]:.0%} of the time.")
     if s.packets == 0:
         say("RESULT: no ITC heard. Try again for longer (CHECK_MINUTES=30), move the antenna up or outside, or set"
             "\nGAIN to 30, then 40. There may also be no ITC near you: tell us, that is useful too.")
         return 1
     if not s.bases:
         say("RESULT: packets heard, but no radio tower yet. You can start the recording; a better antenna would help.")
+    elif slow(stats):
+        say("RESULT: ITC heard, but this computer cannot keep up, so packets are lost. Set CHANNELS=usual in"
+            "\nsettings.env and run the check again.")
     else:
         say("RESULT: good. Start the recording:  docker compose up -d")
     return 0
