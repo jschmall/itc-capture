@@ -1,0 +1,13 @@
+# Your settings go in settings.env, not here.
+services:
+  capture:
+    image: ${CAPTURE_IMAGE:-itc-capture:latest}
+    network_mode: none             # no network at all: this container cannot send anything
+    init: true
+    stop_grace_period: 90s         # time to pack the file when you stop early
+    env_file: settings.env
+    device_cgroup_rules:
+      - "c 189:* rwm"              # USB devices
+    volumes:
+      - /dev/bus/usb:/dev/bus/usb
+      - ./captures:/captures

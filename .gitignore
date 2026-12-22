@@ -1,0 +1,6 @@
+settings.env
+captures/
+__pycache__/
+CLAUDE.local.md
+*.cu8
+*.tar.gz

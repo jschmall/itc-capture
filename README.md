@@ -1,0 +1,95 @@
+# Help map railroad radio: ITC capture kit
+
+fredhub is an open-source project that decodes the radio signals of trains, in the spirit of acarsdec and
+acarshub. It works well where it was made, on one Union Pacific line. Other railroads use other radio IDs and signal codes,
+and only recordings from other places can show them.
+
+You can help with **one RTL-SDR for one day**. The kit records the 220 MHz radio that trains, signals and radio towers use
+for train control (ITC), and makes one file that you send.
+
+Places near BNSF, CSX, Norfolk Southern, CN or CPKC lines help most. If you hear nothing, tell us that too.
+
+## What you need
+
+- A computer with Linux and Docker (amd64, or arm64 such as a Raspberry Pi with a 64-bit system)
+- One RTL-SDR that no other program uses during the recording
+- An antenna that works near 220 MHz: a discone or wideband scanner antenna is good. ADS-B and 700/800 MHz antennas are poor
+- 2 GB of free disk space
+
+## Record
+
+1. Get this repository, then make your settings file:
+
+   ```sh
+   cp settings.env.example settings.env
+   mkdir -p captures
+   nano settings.env
+   ```
+
+2. Check that you hear something (5 minutes, saves nothing):
+
+   ```sh
+   docker compose run --rm capture check
+   ```
+
+3. Start the recording. It stops by itself after 24 hours:
+
+   ```sh
+   docker compose up -d
+   docker compose logs -f     # progress; Ctrl+C closes the log, not the recording
+   ```
+
+4. Send the file `captures/itc-....tar.gz` with the private link that you got. **Do not attach it to a public issue or chat.**
+
+To stop early and keep the data: `docker compose stop`. If the computer restarts, the recording does not continue: the
+hourly files stay in `captures/itc-....part`, and you can send that folder as it is.
+
+### Optional: raw radio samples
+
+Five minutes of raw samples (about 1.4 GB) let us test the decoder itself. The packet recording must be stopped.
+
+```sh
+docker compose run --rm capture iq
+```
+
+## What is in the file, and what is not
+
+| In the file | Not in the file |
+|---|---|
+| Radio packets with their time, channel and signal level | Your address, IP address or position |
+| Positions of the radio towers you heard | Your dongle's serial number |
+| Locomotive numbers and signal states | Voice or any other radio traffic |
+| Your nickname, city and notes from `settings.env` | |
+
+**The towers show roughly where you live**, usually to within some tens of miles. That is why files are sent privately and are
+not published. Results that are published are about the railroads: ID ranges, channels and signal codes.
+
+The kit only receives. Its container has no network access (`network_mode: none`), so it cannot send anything.
+To look inside a file: `tar xzf FILE.tar.gz`, then `zcat packets-001.jsonl.gz | head`, and read `summary.txt`.
+
+## Problems
+
+| Problem | Try |
+|---|---|
+| "The receiver does not start" | Stop other programs that use the dongle. With more than one dongle, set `INPUT=rtlsdr:SERIAL` |
+| The dongle is busy, but no program uses it | The TV driver has it: `sudo modprobe -r dvb_usb_rtl28xxu` |
+| "No ITC heard" | Move the antenna up or outside, set `GAIN=30` or `40`, and set `CHECK_MINUTES=30` in `settings.env` |
+| "This computer cannot keep up" | Set `CHANNELS=usual` |
+
+## For maintainers
+
+The image is the fredd decoder of fredhub plus `capture.py`. Build both (Docker reads the fredhub source from its Git URL):
+
+```sh
+docker build -f docker/Dockerfile --target fredd -t fredd:0.25.0 "$FREDHUB_GIT_URL#v0.25.0"
+docker build -t itc-capture:latest .
+```
+
+Test without a radio, with `synth.cu8` from the example `itc_synth` in the fredhub repository (a made-up region, 18 packets):
+
+```sh
+mkdir -p captures
+docker run --rm --network none -v "$PWD:/d:ro" -v "$PWD/captures:/captures" -e INPUT=iqfile:/d/synth.cu8 itc-capture run
+```
+
+License: MIT.
