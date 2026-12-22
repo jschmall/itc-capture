@@ -56,6 +56,10 @@ def stamp():
 
 def hide_serials(line):
     """People paste logs in public places. The index and the model stay: INPUT=rtlsdr:index=N selects a dongle."""
+    chosen = re.fullmatch(r"rtlsdr:(?:serial=)?(?!index=)(.{4,})", env("INPUT"))
+    if chosen:
+        line = line.replace(chosen[1], "(hidden)")
+    line = re.sub(r"\bSN: .*", "SN: (hidden)", line)  # the list of dongles that rtl_sdr prints
     line = re.sub(r"= serial \S+", "= serial (hidden)", line)
     line = re.sub(r"\(serial [^)]*\)", "(serial hidden)", line)
     return re.sub(r"serial number '[^']*'", "serial number (hidden)", line)
@@ -350,11 +354,20 @@ def iq():
     gain = env("GAIN", "auto")
     say(f"Recording {minutes:g} minutes of raw samples ({need:.1f} GB).")
     p = subprocess.Popen(["rtl_sdr", "-d", dev, "-f", str(CENTER), "-s", str(RATE), "-p", env("PPM", "0"),
-                          "-g", "0" if gain == "auto" else gain, "-n", str(samples), path])
+                          "-g", "0" if gain == "auto" else gain, "-n", str(samples), path],
+                         stderr=subprocess.PIPE, text=True, errors="replace")
+
+    def err():
+        for line in p.stderr:
+            say("  " + hide_serials(line.rstrip()))
+
+    reader = threading.Thread(target=err, daemon=True)
+    reader.start()
     while p.poll() is None:
         if stop.wait(0.5):
             p.terminate()
             p.wait()
+    reader.join(5)
     got = os.path.getsize(path) if os.path.exists(path) else 0
     if got < RATE * 2:  # less than a second
         if os.path.exists(path):
