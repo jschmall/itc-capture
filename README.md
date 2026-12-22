@@ -58,7 +58,10 @@ Five minutes of raw samples (about 1.4 GB) let us test the decoder itself. The p
 docker compose run --rm capture iq
 ```
 
-## What is in the file, and what is not
+**This file is different:** it has every radio signal within about 1.2 MHz of 221.05 MHz, not only train radio. If other people
+use that band near you, their transmissions, voice too, can be in it. Skip this step if you do not want that.
+
+## What is in the packet file, and what is not
 
 | In the file | Not in the file |
 |---|---|
@@ -79,7 +82,9 @@ To look inside a file: `tar xzf FILE.tar.gz`, then `zcat packets-001.jsonl.gz | 
 |---|---|
 | "The receiver does not start" | Stop other programs that use the dongle. With more than one dongle, the log lists them: set `INPUT=rtlsdr:index=N` |
 | The dongle is busy, but no program uses it | The TV driver has it: `sudo modprobe -r dvb_usb_rtl28xxu` |
-| "No ITC heard" | Move the antenna up or outside, set `GAIN=30` or `40`, and set `CHECK_MINUTES=30` in `settings.env` |
+| "No ITC heard" | Move the antenna up or outside, try `GAIN=20`, `30` and `40` (with an amplifier, start low), and set `CHECK_MINUTES=30` in `settings.env` |
+| Few packets, and you use an amplifier or live near a strong transmitter | The dongle can be overloaded: try a lower gain, for example `GAIN=20`, and compare two checks |
+| "PLL not locked!" at the start, or "User cancel" after a raw recording | Normal. Ignore it |
 | "This computer cannot keep up" | Set `CHANNELS=usual` |
 
 ## For maintainers

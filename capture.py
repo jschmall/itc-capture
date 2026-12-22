@@ -132,7 +132,7 @@ class Summary:
         lines += [f"  IDs that start with {p}: {n}" for p, n in pre.most_common()]
         lines += ["", "Signal sites, by railroad number:"]
         lines += [f"  {r}: {len(s)}" for r, s in sorted(self.signals.items(), key=lambda x: -len(x[1]))]
-        lines += ["", "Locomotives, by railroad (radio ID prefixes that are not a tower heard here):"]
+        lines += ["", "Locomotives, by railroad (radio ID prefixes; a tower whose beacon was not heard can be among them):"]
         lines += [f"  {r.upper()}: {len(s)} ({', '.join(f'{p} x{n}' for p, n in loco[r].most_common(6))})"
                   for r, s in sorted(self.locos.items(), key=lambda x: -len(x[1]))]
         return "\n".join(lines) + "\n"
@@ -280,8 +280,8 @@ def check():
     if x:
         say(f"Processing speed: {x[0]:.2f} (1.00 is good). Samples lost in {x[1]:.0%} of the time.")
     if s.packets == 0:
-        say("RESULT: no ITC heard. Try again for longer (CHECK_MINUTES=30), move the antenna up or outside, or set"
-            "\nGAIN to 30, then 40. There may also be no ITC near you: tell us, that is useful too.")
+        say("RESULT: no ITC heard. Try again for longer (CHECK_MINUTES=30), move the antenna up or outside, or try"
+            "\nGAIN=20, 30 and 40. There may also be no ITC near you: tell us, that is useful too.")
         return 1
     if not s.bases:
         say("RESULT: packets heard, but no radio tower yet. You can start the recording; a better antenna would help.")
@@ -366,6 +366,8 @@ def iq():
                    "seconds": got / 2 / RATE, "gain": gain, "nickname": env("NICKNAME"), "city": env("CITY")}, f, indent=2)
     hand_over(path)
     hand_over(f"{OUT}/{name}.json")
+    say("(\"User cancel\" above is normal: the recording is complete.)" if got >= samples * 2 else
+        f"The recording is shorter than planned: {got / 2 / RATE:.0f} seconds.")
     say(f"DONE. Send both files: captures/{name}.cu8 and .json")
     return 0
 
