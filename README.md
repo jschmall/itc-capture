@@ -15,7 +15,7 @@ Places near BNSF, CSX, Norfolk Southern, CN or CPKC lines help most. If you hear
 - One RTL-SDR that no other program uses during the recording
 - An antenna that works near 220 MHz: a discone or wideband scanner antenna is good. ADS-B and 700/800 MHz antennas are poor
 - 1 GB of free disk space for the recording. It will probably use much less: a test made about 1 MB per hour.
-  The image is a download of about 45 MB and uses about 175 MB
+  The image is a download of about 45 MB and uses about 200 MB
 
 ## Record
 
