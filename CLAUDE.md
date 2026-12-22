@@ -8,6 +8,7 @@ fredd decoder from the fredhub repository; the decoder itself is changed there, 
 - Do not use known radio ID prefixes or railroad names in `capture.py`: finding unknown ones is the purpose.
 - Never commit a capture. Captures are private: they show roughly where a person lives.
 - Nothing identifying in tracked files or commit metadata (host names, IPs, dongle serials, locations).
+- Dongle serials must never be in the log or in the files: `test/test_capture.py` checks the log.
 - Python standard library only. Test with the made-up capture (README, "For maintainers") before each release.
 - The image has software with the GPL. Its source goes out with it, as the image `X.Y.Z-source` (Dockerfile, target `source`):
   never publish an image without it, and never delete it while the image can be downloaded. A new part that is not a Debian

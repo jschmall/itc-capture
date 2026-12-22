@@ -34,6 +34,7 @@ jobs:
           persist-credentials: false
       - run: python3 scripts/check-changelog.py
       - run: python3 scripts/test_check_changelog.py
+      - run: python3 test/test_capture.py
       - id: version
         run: |
           if [ "$GITHUB_EVENT_NAME" != push ]; then echo "version=test" >> "$GITHUB_OUTPUT"; exit 0; fi
