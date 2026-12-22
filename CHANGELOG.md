@@ -10,6 +10,8 @@ changed setting) and **Update** (something to do).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-21
+
 The first version records the 220 MHz train radio (ITC) near you for one day and makes one file to send; it uses fredd 0.25.0.
 
 ### Added
@@ -27,4 +29,5 @@ The first version records the 220 MHz train radio (ITC) near you for one day and
 - README: how to build the kit, what is in the file, and help with common problems.
 - Tested with a real dongle for one hour. Not tested for 24 hours or on arm64 (Raspberry Pi) yet.
 
-[Unreleased]: https://github.com/jschmall/itc-capture/commits/main
+[Unreleased]: https://github.com/jschmall/itc-capture/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/jschmall/itc-capture/releases/tag/v0.1.0
