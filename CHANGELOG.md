@@ -1,10 +1,30 @@
 # Changelog
 
-## Unreleased
+All notable changes to the ITC capture kit are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/) (0.x: minor versions may change behaviour).
 
-- First version: check reception, record packets of the whole 220 MHz band to one file, record raw samples.
-  Uses fredd 0.25.0. All three modes work on a real dongle (1 hour); not tested for 24 hours or on arm64 yet.
-- Fixed: the check could say "this computer cannot keep up" when it could. It now also prints the processing speed.
-- The log no longer shows the serial numbers of dongles.
-- README: how to get and build the kit.
-- The recording needs 1 GB of free space, not 2 GB.
+Each version starts with one sentence that says what it brings, and names the version of the decoder (fredd) that it uses.
+These marks show what to look at before an update: **Breaking** (something that worked can stop working), **Setting** (a new or
+changed setting) and **Update** (something to do).
+
+## [Unreleased]
+
+The first version records the 220 MHz train radio (ITC) near you for one day and makes one file to send; it uses fredd 0.25.0.
+
+### Added
+- `check`: listens for 5 minutes, saves nothing, and says if ITC is heard. It also shows if your computer is fast enough.
+- `run`: records the radio packets of the whole band (220.0125 to 221.9875 MHz) for 24 hours and makes one `.tar.gz` file with a
+  summary. It needs 1 GB of free disk space. If you stop it early, you still get the file.
+- `iq`: records 5 minutes of raw radio samples, about 1.4 GB. It needs about 2.5 GB of free disk space. The raw samples can
+  include transmissions of other people, voice too.
+- `settings.env`: the dongle, the gain, the frequency correction, the recording times, and what you tell about yourself.
+  `CHANNELS=usual` listens to nine channels only, for a slow computer.
+- The container has no network access, so it cannot send anything.
+- The files do not have the serial number of your dongle, and `check` and `run` hide it in the log. `iq` still shows it on the
+  screen: remove it before you post that text.
+- Each recording says which version of the kit made it. A packet recording also has the version of fredd.
+- README: how to build the kit, what is in the file, and help with common problems.
+- Tested with a real dongle for one hour. Not tested for 24 hours or on arm64 (Raspberry Pi) yet.
+
+[Unreleased]: https://github.com/jschmall/itc-capture/commits/main

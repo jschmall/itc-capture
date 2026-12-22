@@ -9,3 +9,40 @@ fredd decoder from the fredhub repository; the decoder itself is changed there, 
 - Never commit a capture. Captures are private: they show roughly where a person lives.
 - Nothing identifying in tracked files or commit metadata (host names, IPs, dongle serials, locations).
 - Python standard library only. Test with the made-up capture (README, "For maintainers") before each release.
+
+## Changelog
+
+`CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), in the same style as fredhub. It is for the
+volunteers, who do not see the code. Write the entry under `## [Unreleased]` **in the same commit** as the change.
+
+- **Entry:** what a volunteer sees or must do: modes, messages, settings and defaults, the content of the files, the compose file,
+  needed disk space, a new fredd version, corrected errors, new help in the README.
+- **No entry:** refactors, comments, tests, spelling, this file, merges and release commits. A correction of something that is not
+  released yet: change its entry instead. Not sure? If a person who updates must know it or can see it, write an entry.
+- **Groups**, only these, in this order, without empty ones: Added, Changed, Deprecated, Removed, Fixed (say what the user saw),
+  Security. For Deprecated and Removed, name the replacement.
+- **Marks** at the start of an entry: `**Breaking:**` (say what to change), `**Setting:**` (with its default; also change
+  `settings.env.example`), `**Update:**` (what the reader must do).
+- Plain words, short sentences, no marketing. Say what changed for the reader, not how the code does it. Only what is checked.
+- Each version names its fredd version in its first sentence, also when it did not change.
+- No host names, IPs, dongle serials, places, railroad radio IDs or private issue numbers.
+
+Check (the tests need only Python and git):
+
+```sh
+python3 scripts/check-changelog.py
+python3 scripts/test_check_changelog.py
+```
+
+## Releases
+
+The version is `KIT` in `capture.py` (`X.Y.Z`, semantic versioning). It goes into the files that volunteers send.
+
+1. Compare `git log vLAST..HEAD` (the first time: all commits) with `## [Unreleased]`: each visible change has an entry.
+2. Put `## [X.Y.Z] - YYYY-MM-DD` below `## [Unreleased]`, then one plain sentence that says what the version brings and names its
+   fredd version. That version must be the same in the `Dockerfile` and in the README.
+3. Set `KIT`. At the end of the changelog, add the link of the version and let `[Unreleased]` start at `vX.Y.Z`.
+4. Run the check, its tests and the made-up capture (README, "For maintainers").
+5. Commit "Release X.Y.Z" and make the annotated tag `vX.Y.Z`. Run the check again.
+6. Push the branch and the tag, only when the owner says so: the tag also goes to the public GitHub repository.
+   Never move or delete a pushed tag.

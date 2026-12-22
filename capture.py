@@ -21,7 +21,7 @@ import tarfile
 import threading
 import time
 
-KIT = "1"
+KIT = "0.1.0"  # the version of the kit; it goes into the files. scripts/check-changelog.py reads this line
 OUT = os.environ.get("CAPTURE_DIR", "/captures")
 RATE = 2_400_000
 CENTER = 221_050_000  # halfway between two channels
