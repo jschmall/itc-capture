@@ -1,7 +1,7 @@
 # Your settings go in settings.env, not here.
 services:
   capture:
-    image: ${CAPTURE_IMAGE:-itc-capture:latest}
+    image: ${CAPTURE_IMAGE:-ghcr.io/jschmall/itc-capture:0.2.0}
     network_mode: none             # no network at all: this container cannot send anything
     init: true
     stop_grace_period: 90s         # time to pack the file when you stop early
