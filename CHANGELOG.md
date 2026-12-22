@@ -10,6 +10,11 @@ changed setting) and **Update** (something to do).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-22
+
+There is a ready image to download, so you do not need to build it, and the log hides the serial numbers of your dongles; it uses
+fredd 0.26.0.
+
 ### Added
 - **Update:** a ready image for amd64 and arm64: `docker compose pull` downloads it, and you do not need to build it. To keep
   using your own build, set `CAPTURE_IMAGE=itc-capture:latest`.
@@ -18,6 +23,8 @@ changed setting) and **Update** (something to do).
 ### Changed
 - The decoder is fredd 0.26.0. It decodes more weak packets, and it finds the radio towers of other railroads better.
 - The image is built on a plain Debian system and with one command. It no longer has programs that the kit does not use.
+- Tested with a real dongle for one hour on a desktop computer (amd64). On arm64 only a made-up recording was tested. Not tested
+  on a real Raspberry Pi or for 24 hours yet: if a Raspberry Pi cannot keep up, set `CHANNELS=usual`.
 
 ### Fixed
 - The log of `check`, `run` and `iq` showed the serial numbers of the dongles, in the list that starts with "Found". They are
@@ -42,5 +49,6 @@ The first version records the 220 MHz train radio (ITC) near you for one day and
 - README: how to build the kit, what is in the file, and help with common problems.
 - Tested with a real dongle for one hour. Not tested for 24 hours or on arm64 (Raspberry Pi) yet.
 
-[Unreleased]: https://github.com/jschmall/itc-capture/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/jschmall/itc-capture/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/jschmall/itc-capture/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/jschmall/itc-capture/releases/tag/v0.1.0
