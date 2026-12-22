@@ -1,2 +1,6 @@
 *
 !capture.py
+!LICENSE
+!LICENSES.md
+!scripts/rust-notices.py
+!test/itc_synth.rs
