@@ -295,8 +295,8 @@ def check():
 
 def run():
     hours = number("HOURS", 24, 0.001, 24 * 14)
-    if free_gb() < 2:
-        sys.exit(f"Only {free_gb():.1f} GB free. At least 2 GB is needed.")
+    if free_gb() < 1:
+        sys.exit(f"Only {free_gb():.1f} GB free. At least 1 GB is needed.")
     name = f"itc-{nickname()}-{stamp()}"
     work = f"{OUT}/{name}.part"
     os.makedirs(work)

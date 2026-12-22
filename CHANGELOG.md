@@ -7,3 +7,4 @@
 - Fixed: the check could say "this computer cannot keep up" when it could. It now also prints the processing speed.
 - The log no longer shows the serial numbers of dongles.
 - README: how to get and build the kit.
+- The recording needs 1 GB of free space, not 2 GB.

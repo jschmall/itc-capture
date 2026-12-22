@@ -14,7 +14,8 @@ Places near BNSF, CSX, Norfolk Southern, CN or CPKC lines help most. If you hear
 - A computer with Linux and Docker (amd64, or arm64 such as a Raspberry Pi with a 64-bit system)
 - One RTL-SDR that no other program uses during the recording
 - An antenna that works near 220 MHz: a discone or wideband scanner antenna is good. ADS-B and 700/800 MHz antennas are poor
-- 2 GB of free disk space (and some GB more while you build the image)
+- 1 GB of free disk space for the recording. It will probably use much less: a test made about 1 MB per hour.
+  Building the image needs some GB more
 
 ## Record
 
