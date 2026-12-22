@@ -9,6 +9,9 @@ fredd decoder from the fredhub repository; the decoder itself is changed there, 
 - Never commit a capture. Captures are private: they show roughly where a person lives.
 - Nothing identifying in tracked files or commit metadata (host names, IPs, dongle serials, locations).
 - Python standard library only. Test with the made-up capture (README, "For maintainers") before each release.
+- The image has software with the GPL. Its source goes out with it, as the image `X.Y.Z-source` (Dockerfile, target `source`):
+  never publish an image without it, and never delete it while the image can be downloaded. A new part that is not a Debian
+  package needs its licence and its source there too, and a line in `LICENSES.md`.
 
 ## Changelog
 
@@ -41,8 +44,9 @@ The version is `KIT` in `capture.py` (`X.Y.Z`, semantic versioning). It goes int
 1. Compare `git log vLAST..HEAD` (the first time: all commits) with `## [Unreleased]`: each visible change has an entry.
 2. Put `## [X.Y.Z] - YYYY-MM-DD` below `## [Unreleased]`, then one plain sentence that says what the version brings and names its
    fredd version. That version must be the same in the `Dockerfile` and in the README.
-3. Set `KIT`. At the end of the changelog, add the link of the version and let `[Unreleased]` start at `vX.Y.Z`.
+3. Set `KIT` and the version of the image in `docker-compose.yml`. At the end of the changelog, add the link of the version and let `[Unreleased]` start at `vX.Y.Z`.
 4. Run the check, its tests and the made-up capture (README, "For maintainers").
 5. Commit "Release X.Y.Z" and make the annotated tag `vX.Y.Z`. Run the check again.
 6. Push the branch and the tag, only when the owner says so: the tag also goes to the public GitHub repository.
-   Never move or delete a pushed tag.
+   Never move or delete a pushed tag. On GitHub the tag starts `.github/workflows/image.yml`: it tests and publishes the image.
+   Before a release that changes the image, start that workflow by hand and try the image `test` with a real dongle.

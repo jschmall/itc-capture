@@ -26,7 +26,6 @@ If `docker` says "permission denied", put `sudo` in front of each `docker` comma
 
    ```sh
    git clone https://github.com/jschmall/itc-capture.git && cd itc-capture
-   docker build -f docker/Dockerfile --target fredd -t fredd:0.25.0 "https://github.com/jschmall/fredhub.git#v0.25.0"
    docker build -t itc-capture:latest .
    cp settings.env.example settings.env
    mkdir -p captures
@@ -90,13 +89,13 @@ To look inside a file: `tar xzf FILE.tar.gz`, then `zcat packets-001.jsonl.gz | 
 
 ## For maintainers
 
-The image is the fredd decoder of fredhub plus `capture.py`. Docker reads the fredhub source from its Git URL.
+The image is the fredd decoder of fredhub (0.26.0) plus `capture.py`, on Debian. Docker reads the fredhub source from its Git URL.
 
-Test without a radio, with `synth.cu8` from the example `itc_synth` in the fredhub repository (a made-up region, 18 packets):
+Test without a radio, with a made-up capture (18 packets):
 
 ```sh
-mkdir -p captures
-docker run --rm --network none -v "$PWD:/d:ro" -v "$PWD/captures:/captures" -e INPUT=iqfile:/d/synth.cu8 itc-capture run
+docker build --target synth --output captures .
+scripts/test-image.sh itc-capture:latest captures
 ```
 
-License: MIT.
+License: MIT. The image also has software with other licences: see [LICENSES.md](LICENSES.md).

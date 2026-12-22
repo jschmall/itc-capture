@@ -10,6 +10,13 @@ changed setting) and **Update** (something to do).
 
 ## [Unreleased]
 
+### Added
+- `LICENSES.md`: the licences of the software in the image.
+
+### Changed
+- The decoder is fredd 0.26.0. It decodes more weak packets, and it finds the radio towers of other railroads better.
+- The image is built on a plain Debian system and with one command. It no longer has programs that the kit does not use.
+
 ## [0.1.0] - 2026-12-21
 
 The first version records the 220 MHz train radio (ITC) near you for one day and makes one file to send; it uses fredd 0.25.0.
