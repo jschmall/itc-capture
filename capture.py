@@ -21,7 +21,7 @@ import tarfile
 import threading
 import time
 
-KIT = "1"
+KIT = "0.1.0"  # the version of the kit; it goes into the files. scripts/check-changelog.py reads this line
 OUT = os.environ.get("CAPTURE_DIR", "/captures")
 RATE = 2_400_000
 CENTER = 221_050_000  # halfway between two channels
@@ -241,7 +241,7 @@ def listen(seconds, packets=None, stats_file=None):
         quick = quick + 1 if time.monotonic() - began < 30 else 0
         if quick >= 5:
             say("\nThe receiver does not start. Usual reasons: no dongle is plugged in, another program uses it, or"
-                "\nINPUT in settings.env has the wrong serial number. The lines above give the reason.")
+                "\nINPUT in settings.env has the wrong index (the first dongle is rtlsdr:index=0). The lines above give the reason.")
             break
         stop.wait(5)
     return s, stats, restarts
