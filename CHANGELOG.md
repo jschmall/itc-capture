@@ -10,6 +10,10 @@ changed setting) and **Update** (something to do).
 
 ## [Unreleased]
 
+### Changed
+- **Update:** you now send a recording with a link from your own Dropbox. Step 4 of the README shows how. Send the link in private, and
+  never post it in public: the recording shows roughly where you are. The kit itself did not change.
+
 ## [0.3.0] - 2026-12-31
 
 The new decoder records the long radio messages that the kit missed before, and a new setting helps with weak signals; it uses
