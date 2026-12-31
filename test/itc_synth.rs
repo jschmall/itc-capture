@@ -45,6 +45,8 @@ fn main() {
     let path = args.next().expect("usage: itc_synth OUT.cu8 [rounds]");
     let rounds: usize = args.next().and_then(|s| s.parse().ok()).unwrap_or(3);
     let base = [0x38, 0x00, 0x01];
+    let mut long = unicast(base, [0x39, 0x00, 0x2a], "1234", true);
+    long.resize(120, 0x5a);
     let packets: Vec<(u32, Mode, u8, Vec<u8>)> = vec![
         (102, Mode::HR, 0x02, beacon(base)),
         (102, Mode::HR, 0x02, beacon([0x38, 0x00, 0x02])),
@@ -62,6 +64,9 @@ fn main() {
         ),
         (150, Mode::HR, 0x33, wayside(799_999_901_203, &[0x7b, 0xc0])),
         (150, Mode::FR, 0x34, wayside(799_999_901_303, &[0x18, 0xc0])),
+        // more than 71 bytes, and a multiple of 12 bytes (60 with the CRC): fredd before 0.40.0 decodes neither
+        (150, Mode::HR, 0x70, long),
+        (102, Mode::HR, 0x07, vec![0x5a; 58]),
     ];
     let mut f = std::io::BufWriter::new(std::fs::File::create(&path).unwrap());
     let mut seed: u32 = 1;

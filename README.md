@@ -49,6 +49,15 @@ If `docker` says "permission denied", put `sudo` in front of each `docker` comma
 To stop early and keep the data: `docker compose stop`. If the computer restarts, the recording does not continue: the
 hourly files stay in `captures/itc-....part`, and you can send that folder as it is.
 
+### Optional: weak signals
+
+The kit skips signals that are only a little stronger than the noise. If your signals are weak and your computer is fast,
+set `GATE=off` in `settings.env`. The kit then decodes the channels all the time and can find more weak packets.
+
+This is much more work for the computer. Our test computer, with a desktop-class processor from 2013, was too slow for it with
+`CHANNELS=all`, and fast enough with `CHANNELS=usual`. Do the check (step 2) before you record. If it says that the computer
+cannot keep up, set `GATE=on` again.
+
 ### Optional: raw radio samples
 
 Five minutes of raw samples (about 1.4 GB) let us test the decoder itself. The packet recording must be stopped.
@@ -86,11 +95,11 @@ To look inside a file: `tar xzf FILE.tar.gz`, then `zcat packets-001.jsonl.gz | 
 | Few packets, and you use an amplifier or live near a strong transmitter | The dongle can be overloaded: try a lower gain, for example `GAIN=20`, and compare two checks |
 | The image does not download | Build it yourself: see "For maintainers" |
 | "PLL not locked!" at the start, or "User cancel" after a raw recording | Normal. Ignore it |
-| "This computer cannot keep up" | Set `CHANNELS=usual` |
+| "This computer cannot keep up" | If you set `GATE=off`, set it back to `GATE=on`. If it is on already, set `CHANNELS=usual` |
 
 ## For maintainers
 
-The image is the fredd decoder of fredhub (0.26.0) plus `capture.py`, on Debian. Docker reads the fredhub source from its Git URL.
+The image is the fredd decoder of fredhub (0.42.0) plus `capture.py`, on Debian. Docker reads the fredhub source from its Git URL.
 
 Build it yourself (some minutes on a desktop computer, much longer on a Raspberry Pi, and some GB of disk space):
 
@@ -99,7 +108,7 @@ docker build -t itc-capture:latest .
 export CAPTURE_IMAGE=itc-capture:latest     # docker compose then uses your image, in this terminal
 ```
 
-Test without a radio, with a made-up capture (18 packets):
+Test without a radio, with a made-up capture (24 packets):
 
 ```sh
 docker build --target synth --output captures .

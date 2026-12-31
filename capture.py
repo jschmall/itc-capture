@@ -21,7 +21,7 @@ import tarfile
 import threading
 import time
 
-KIT = "0.2.0"  # the version of the kit; it goes into the files. scripts/check-changelog.py reads this line
+KIT = "0.3.0"  # the version of the kit; it goes into the files. scripts/check-changelog.py reads this line
 OUT = os.environ.get("CAPTURE_DIR", "/captures")
 RATE = 2_400_000
 CENTER = 221_050_000  # halfway between two channels
@@ -46,6 +46,14 @@ def number(name, default, low, high):
     return v
 
 
+def gate():
+    """on: fredd decodes a channel only while it carries a signal. off: all the time, also weak signals."""
+    x = env("GATE", "on").lower()
+    if x not in ("on", "off"):
+        sys.exit("GATE must be on or off")
+    return x
+
+
 def say(text):
     print(text, flush=True)
 
@@ -61,7 +69,7 @@ def hide_serials(line):
         line = line.replace(chosen[1], "(hidden)")
     line = re.sub(r"\bSN: .*", "SN: (hidden)", line)  # the list of dongles that rtl_sdr prints
     line = re.sub(r"= serial \S+", "= serial (hidden)", line)
-    line = re.sub(r"\(serial [^)]*\)", "(serial hidden)", line)
+    line = re.sub(r"\(serial (?:\(hidden\)|[^)]*)\)", "(serial hidden)", line)
     return re.sub(r"serial number '[^']*'", "serial number (hidden)", line)
 
 
@@ -167,7 +175,8 @@ def start_fredd():
     ch = env("CHANNELS", "all")
     e.update(FREDD_INPUT=env("INPUT", "rtlsdr:index=0"), FREDD_OUTPUT="json:stdout", FREDD_PROTOCOLS="itc",
              FREDD_SAMPLE_RATE=str(RATE), FREDD_GAIN=env("GAIN", "auto"), FREDD_PPM=env("PPM", "0"),
-             FREDD_CENTER=str(CENTER), FREDD_STATS_INTERVAL="30", FREDD_STATION="capture")
+             FREDD_CENTER=str(CENTER), FREDD_ITC_GATE="true" if gate() == "on" else "false",
+             FREDD_STATS_INTERVAL="30", FREDD_STATION="capture")
     if ch == "all":
         e["FREDD_ITC_CHANNELS"] = ALL_CHANNELS
     elif ch != "usual":
@@ -181,6 +190,8 @@ def listen(seconds, packets=None, stats_file=None):
     s, stats, restarts, quick = Summary(), [], 0, 0
     lock = threading.Lock()
     recorded = env("INPUT").startswith("iqfile:")  # a file ends by itself (tests)
+    # a channel below 220 MHz is not in "all": there is no advice for it
+    advice = "" if env("CHANNELS", "all") == "all" else ": set CHANNELS=all in settings.env to record it too"
     begin = time.monotonic()
     end = begin + seconds
     heard_at = [begin]
@@ -218,6 +229,8 @@ def listen(seconds, packets=None, stats_file=None):
                         stats_file.write(json.dumps(m, separators=(",", ":")) + "\n")
                         stats_file.flush()
                 else:
+                    # fredd names its own settings here, and the kit does not pass those on
+                    line = line.replace(": set FREDD_ITC_ADD_CHANNELS to true, or add it to FREDD_ITC_CHANNELS", advice)
                     say("  " + hide_serials(line))
 
         threads = [threading.Thread(target=f, daemon=True) for f in (out, err)]
@@ -272,8 +285,14 @@ def slow(stats):
     return x is not None and (x[0] < 0.97 or x[1] > 0.1)
 
 
+def faster():
+    """The setting to change when the computer is too slow. An open gate is the first thing to give up."""
+    return "GATE=on" if gate() == "off" else "CHANNELS=usual"
+
+
 def check():
     minutes = number("CHECK_MINUTES", 5, 0.1, 120)
+    gate()  # a wrong value ends the program here
     say(f"Listening for {minutes:g} minutes. Nothing is saved.")
     s, stats, _ = listen(minutes * 60)
     say("\n" + s.text())
@@ -283,15 +302,16 @@ def check():
     x = speed(stats)
     if x:
         say(f"Processing speed: {x[0]:.2f} (1.00 is good). Samples lost in {x[1]:.0%} of the time.")
+    if slow(stats):  # first: a computer that loses samples can miss the towers, or everything
+        say(f"RESULT: {'ITC heard, but ' if s.packets else ''}this computer cannot keep up, so packets are lost."
+            f"\nSet {faster()} in settings.env and run the check again.")
+        return 0 if s.packets else 1
     if s.packets == 0:
         say("RESULT: no ITC heard. Try again for longer (CHECK_MINUTES=30), move the antenna up or outside, or try"
             "\nGAIN=20, 30 and 40. There may also be no ITC near you: tell us, that is useful too.")
         return 1
     if not s.bases:
         say("RESULT: packets heard, but no radio tower yet. You can start the recording; a better antenna would help.")
-    elif slow(stats):
-        say("RESULT: ITC heard, but this computer cannot keep up, so packets are lost. Set CHANNELS=usual in"
-            "\nsettings.env and run the check again.")
     else:
         say("RESULT: good. Start the recording:  docker compose up -d")
     return 0
@@ -299,6 +319,7 @@ def check():
 
 def run():
     hours = number("HOURS", 24, 0.001, 24 * 14)
+    gate()  # a wrong value ends the program before it makes a folder
     if free_gb() < 1:
         sys.exit(f"Only {free_gb():.1f} GB free. At least 1 GB is needed.")
     name = f"itc-{nickname()}-{stamp()}"
@@ -307,7 +328,7 @@ def run():
     hand_over(work)
     info = {"kit": KIT, "decoder": subprocess.run(["fredd", "--version"], capture_output=True, text=True).stdout.strip(),
             "start_utc": stamp(), "hours_planned": hours, "channels": env("CHANNELS", "all"), "gain": env("GAIN", "auto"),
-            "ppm": env("PPM", "0"),
+            "gate": gate(), "ppm": env("PPM", "0"),
             **{k.lower(): env(k) for k in ("NICKNAME", "CITY", "RAILROADS", "ANTENNA", "DONGLE", "NOTES")}}
     with open(f"{work}/info.json", "w") as f:  # written again at the end; this one survives a power cut
         json.dump(info, f, indent=2)
@@ -334,7 +355,8 @@ def run():
     size = os.path.getsize(f"{OUT}/{name}.tar.gz") / 1e6
     say("\n" + s.text())
     if info["too_slow"]:
-        say("NOTE: this computer did not keep up all the time. The file is still useful.")
+        say("NOTE: this computer did not keep up all the time. The file is still useful."
+            f"\nFor the next recording, set {faster()} in settings.env.")
     say(f"DONE. Send this file: captures/{name}.tar.gz ({size:.1f} MB)")
     return 0
 
