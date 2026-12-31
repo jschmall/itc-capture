@@ -90,7 +90,7 @@ To look inside a file: `tar xzf FILE.tar.gz`, then `zcat packets-001.jsonl.gz | 
 
 ## For maintainers
 
-The image is the fredd decoder of fredhub (0.26.0) plus `capture.py`, on Debian. Docker reads the fredhub source from its Git URL.
+The image is the fredd decoder of fredhub (0.42.0) plus `capture.py`, on Debian. Docker reads the fredhub source from its Git URL.
 
 Build it yourself (some minutes on a desktop computer, much longer on a Raspberry Pi, and some GB of disk space):
 
@@ -99,7 +99,7 @@ docker build -t itc-capture:latest .
 export CAPTURE_IMAGE=itc-capture:latest     # docker compose then uses your image, in this terminal
 ```
 
-Test without a radio, with a made-up capture (18 packets):
+Test without a radio, with a made-up capture (24 packets):
 
 ```sh
 docker build --target synth --output captures .

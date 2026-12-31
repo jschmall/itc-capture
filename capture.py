@@ -21,7 +21,7 @@ import tarfile
 import threading
 import time
 
-KIT = "0.2.0"  # the version of the kit; it goes into the files. scripts/check-changelog.py reads this line
+KIT = "0.3.0"  # the version of the kit; it goes into the files. scripts/check-changelog.py reads this line
 OUT = os.environ.get("CAPTURE_DIR", "/captures")
 RATE = 2_400_000
 CENTER = 221_050_000  # halfway between two channels
@@ -61,7 +61,7 @@ def hide_serials(line):
         line = line.replace(chosen[1], "(hidden)")
     line = re.sub(r"\bSN: .*", "SN: (hidden)", line)  # the list of dongles that rtl_sdr prints
     line = re.sub(r"= serial \S+", "= serial (hidden)", line)
-    line = re.sub(r"\(serial [^)]*\)", "(serial hidden)", line)
+    line = re.sub(r"\(serial (?:\(hidden\)|[^)]*)\)", "(serial hidden)", line)
     return re.sub(r"serial number '[^']*'", "serial number (hidden)", line)
 
 
@@ -181,6 +181,8 @@ def listen(seconds, packets=None, stats_file=None):
     s, stats, restarts, quick = Summary(), [], 0, 0
     lock = threading.Lock()
     recorded = env("INPUT").startswith("iqfile:")  # a file ends by itself (tests)
+    # a channel below 220 MHz is not in "all": there is no advice for it
+    advice = "" if env("CHANNELS", "all") == "all" else ": set CHANNELS=all in settings.env to record it too"
     begin = time.monotonic()
     end = begin + seconds
     heard_at = [begin]
@@ -218,6 +220,8 @@ def listen(seconds, packets=None, stats_file=None):
                         stats_file.write(json.dumps(m, separators=(",", ":")) + "\n")
                         stats_file.flush()
                 else:
+                    # fredd names its own settings here, and the kit does not pass those on
+                    line = line.replace(": set FREDD_ITC_ADD_CHANNELS to true, or add it to FREDD_ITC_CHANNELS", advice)
                     say("  " + hide_serials(line))
 
         threads = [threading.Thread(target=f, daemon=True) for f in (out, err)]

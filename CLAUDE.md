@@ -48,6 +48,11 @@ The version is `KIT` in `capture.py` (`X.Y.Z`, semantic versioning). It goes int
 3. Set `KIT` and the version of the image in `docker-compose.yml`. At the end of the changelog, add the link of the version and let `[Unreleased]` start at `vX.Y.Z`.
 4. Run the check, its tests and the made-up capture (README, "For maintainers").
 5. Commit "Release X.Y.Z" on a branch, push the branch and open a pull request on Forgejo. Only the owner merges to `main` and makes tags.
-6. After the merge, ask the owner for the annotated tag `vX.Y.Z` on that commit. The tag also goes to the public GitHub repository.
-   Never move or delete a pushed tag. On GitHub the tag starts `.github/workflows/image.yml`: it tests and publishes the image.
-   Before a release that changes the image, start that workflow by hand and try the image `test` with a real dongle. Run the check again when the tag is there.
+6. The tag comes before the merge: the README and the compose file on `main` must not name an image that does not exist yet.
+   - The owner puts the annotated tag `vX.Y.Z` on the release commit of the branch. The tag also goes to the public GitHub
+     repository. There it starts `.github/workflows/image.yml`, which tests and publishes the image.
+   - When the image is published, the owner merges with a merge commit. Do not squash or rebase: the tag must be in `main`.
+   - Never move or delete a pushed tag. If the kit has an error, correct it in a new version.
+   - GitHub does not have the branch, so the workflow cannot make the image `test` from it. Before the tag, build the image
+     yourself and try it with a real dongle, or say in the pull request that nobody did.
+   - Run the check again when the tag is there.

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Tests of capture.py that need no dongle: the serial numbers of dongles (here made-up) stay out of the log."""
+"""Tests of capture.py that need no dongle: the serial numbers of dongles (here made-up) stay out of the log, and the log
+names only settings of the kit."""
 import os
 import pathlib
 import stat
@@ -19,6 +20,8 @@ Using device 1: Generic RTL2832U OEM
 FREDD = """fredd: 0 = serial MADEUP01, 1 = serial MADEUP02
 fredd: rtl_sdr index 1 (serial MADEUP02)
 Error: no dongle has the serial number 'MADEUP02'
+fredd: ITC: base stations name channel 221.3375 MHz, not decoded: set FREDD_ITC_ADD_CHANNELS to true, or add it to \
+FREDD_ITC_CHANNELS (3.8 s)
 Error: cannot open MADEUP02"""
 
 
@@ -32,7 +35,8 @@ class Serials(unittest.TestCase):
                 (d / name).write_text(f"#!/bin/sh\n[ \"$1\" = --version ] && exit\ncat >&2 <<'END'\n{text}\nEND\n{more}\n")
                 (d / name).chmod(stat.S_IRWXU)
             env = dict(os.environ, PATH=f"{d}:{os.environ['PATH']}", CAPTURE_DIR=str(d), INPUT=setting,
-                       CHECK_MINUTES="0.1", IQ_MINUTES="0.02", HOURS="0.001")
+                       CHECK_MINUTES="0.1", IQ_MINUTES="0.02", HOURS="0.001",
+                       CHANNELS="usual" if mode == "check" else "all")
             p = subprocess.run([sys.executable, str(CAPTURE), mode], env=env, capture_output=True, text=True, timeout=60)
         return p.stdout + p.stderr
 
@@ -47,6 +51,11 @@ class Serials(unittest.TestCase):
                     self.assertIn("PLL not locked", log)
                     for s in SERIALS:
                         self.assertNotIn(s, log)
+                    if mode != "iq":  # iq does not run fredd
+                        self.assertIn("rtl_sdr index 1 (serial hidden)\n", log)
+                        advice = ": set CHANNELS=all in settings.env to record it too" if mode == "check" else ""
+                        self.assertIn(f"221.3375 MHz, not decoded{advice} (3.8 s)\n", log)
+                        self.assertNotIn("FREDD_", log)
 
 
 if __name__ == "__main__":

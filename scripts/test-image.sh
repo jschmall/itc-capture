@@ -9,7 +9,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 docker run --rm --network none -v "$folder/synth.cu8:/synth.cu8:ro" -v "$work:/captures" \
     -e INPUT=iqfile:/synth.cu8 -e HOURS=0.02 "$image" run | tee "$work/log"
-grep -qx 'Packets: 18' "$work/log" || { echo "FAILED: not 18 packets" >&2; exit 1; }
+grep -qx 'Packets: 24' "$work/log" || { echo "FAILED: not 24 packets" >&2; exit 1; }
 tar tzf "$work"/itc-*.tar.gz | grep -q 'packets-001.jsonl.gz$' || { echo "FAILED: no packets in the file" >&2; exit 1; }
 # iq mode needs rtl_sdr, and the licence texts must be there
 docker run --rm --network none --entrypoint sh "$image" -c \

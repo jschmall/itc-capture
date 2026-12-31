@@ -10,6 +10,27 @@ changed setting) and **Update** (something to do).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-31
+
+The new decoder records the long radio messages that the kit missed before; it uses fredd 0.42.0.
+
+### Changed
+- **Update:** the decoder is fredd 0.42.0. It decodes messages longer than 71 bytes, and messages with a length that is a multiple
+  of 12 bytes. Before, all of them were lost. To update, run `git pull`, then `docker compose pull`. Files that you made with an
+  older version are still useful.
+- **Setting:** `GAIN=0` now means the lowest gain for `check` and `run`. Before, it was the same as `auto`. For `iq` it is still the
+  same as `auto`. The default is still `auto`.
+- When you do not record all channels (`CHANNELS=usual` or your own list), the log names the channels that the radio towers use
+  and that you do not record.
+- `stats.jsonl` in the file also has the seconds of lost samples (`lost_s`) and the channels that the radio towers name but the
+  kit does not record (`itc_missing_channels`).
+- Tested on a desktop computer (amd64) with real recordings from two places: the new decoder found every message that the old one
+  found, and also the long ones. The messages with a multiple of 12 bytes were tested only with a made-up recording. Not tested: a
+  real dongle, a Raspberry Pi, and a recording of 24 hours.
+
+### Fixed
+- With the serial number of a dongle in `INPUT`, one line of the log had a bracket too many: "(serial hidden))".
+
 ## [0.2.0] - 2026-12-22
 
 There is a ready image to download, so you do not need to build it, and the log hides the serial numbers of your dongles; it uses
@@ -49,6 +70,7 @@ The first version records the 220 MHz train radio (ITC) near you for one day and
 - README: how to build the kit, what is in the file, and help with common problems.
 - Tested with a real dongle for one hour. Not tested for 24 hours or on arm64 (Raspberry Pi) yet.
 
-[Unreleased]: https://github.com/jschmall/itc-capture/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/jschmall/itc-capture/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/jschmall/itc-capture/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/jschmall/itc-capture/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/jschmall/itc-capture/releases/tag/v0.1.0
