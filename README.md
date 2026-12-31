@@ -44,10 +44,22 @@ If `docker` says "permission denied", put `sudo` in front of each `docker` comma
    docker compose logs -f     # progress; Ctrl+C closes the log, not the recording
    ```
 
-4. Send the file `captures/itc-....tar.gz` with the private link that you got. **Do not attach it to a public issue or chat.**
+4. Send the recording with a Dropbox link:
+
+   1. Put the file `captures/itc-....tar.gz` in your own Dropbox.
+   2. Make a share link for it. Dropbox shows how: [make a link](https://help.dropbox.com/share/create-and-share-link).
+      Use a link that is only for viewing.
+   3. Open an [issue](https://github.com/jschmall/itc-capture/issues) that says only that a recording is ready. Do not write the
+      link or your location in it. The maintainer answers with a private way to send the link, such as Discord or email.
+   4. Send the link there, and nowhere else.
+   5. Keep the file and the link until the maintainer tells you that the download is complete. Then
+      [delete the link](https://help.dropbox.com/share/remove-link). You can then delete the file from Dropbox too.
+
+   **Never post the link or the file in a public issue or chat.** The recording shows roughly where you are, and anyone who has
+   the link can open the file.
 
 To stop early and keep the data: `docker compose stop`. If the computer restarts, the recording does not continue: the
-hourly files stay in `captures/itc-....part`, and you can send that folder as it is.
+hourly files stay in `captures/itc-....part`. Put that folder in your Dropbox as it is, and share a link to the folder.
 
 ### Optional: weak signals
 
@@ -66,6 +78,10 @@ Five minutes of raw samples (about 1.4 GB) let us test the decoder itself. The p
 docker compose run --rm capture iq
 ```
 
+The recording is two files with the same name: `captures/itc-iq-....cu8` (about 1.4 GB) and a small `.json`. Put both in one
+Dropbox folder, and send a link to the folder as in step 4. A free Dropbox account has
+[2 GB of space](https://help.dropbox.com/plans/dropbox-basic-faq) for all your files, so the recording may not fit.
+
 **This file is different:** it has every radio signal within about 1.2 MHz of 221.05 MHz, not only train radio. If other people
 use that band near you, their transmissions, voice too, can be in it. Skip this step if you do not want that.
 
@@ -78,11 +94,12 @@ use that band near you, their transmissions, voice too, can be in it. Skip this 
 | Locomotive numbers and signal states | Voice or any other radio traffic |
 | Your nickname, city and notes from `settings.env` | |
 
-**The towers show roughly where you live**, usually to within some tens of miles. That is why files are sent privately and are
-not published. Results that are published are about the railroads: ID ranges, channels and signal codes.
+**The towers show roughly where you live**, usually to within some tens of miles. That is why you send the link in
+private, and why the files are not published. Anyone who has the link can open the file, so delete the link after the maintainer
+has the file. Results that are published are about the railroads: ID ranges, channels and signal codes.
 
-The kit only receives. Its container has no network access (`network_mode: none`), so it cannot send anything.
-Only Docker uses the internet, to download the image.
+The kit only receives. Its container has no network access (`network_mode: none`), so it cannot send anything:
+you put the file in Dropbox yourself. Only Docker uses the internet, to download the image.
 To look inside a file: `tar xzf FILE.tar.gz`, then `zcat packets-001.jsonl.gz | head`, and read `summary.txt`.
 
 ## Problems
