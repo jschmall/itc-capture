@@ -12,7 +12,15 @@ changed setting) and **Update** (something to do).
 
 ## [0.3.0] - 2026-12-31
 
-The new decoder records the long radio messages that the kit missed before; it uses fredd 0.42.0.
+The new decoder records the long radio messages that the kit missed before, and a new setting helps with weak signals; it uses
+fredd 0.42.0.
+
+### Added
+- **Setting:** `GATE` (default `on`, the same as before). With `GATE=off`, the kit decodes the channels all the time, not only while
+  a channel has a clear signal. It can find more weak packets, but it is much more work for the computer. A desktop-class processor
+  from 2013 was too slow for it with `CHANNELS=all`, and fast enough with `CHANNELS=usual`. Run `check` first. The file says which
+  setting you used (`gate` in `info.json`). Thanks to @ryanwoolley for the idea and the test
+  (https://github.com/jschmall/fredhub/issues/9).
 
 ### Changed
 - **Update:** the decoder is fredd 0.42.0. It decodes messages longer than 71 bytes, and messages with a length that is a multiple
@@ -22,6 +30,8 @@ The new decoder records the long radio messages that the kit missed before; it u
   same as `auto`. The default is still `auto`.
 - When you do not record all channels (`CHANNELS=usual` or your own list), the log names the channels that the radio towers use
   and that you do not record.
+- When the computer is too slow, `check` says so also if it heard no radio tower or no packets. `check` and the note at the end of
+  `run` name the setting to change: `GATE=on`, or `CHANNELS=usual` if the gate is on already.
 - `stats.jsonl` in the file also has the seconds of lost samples (`lost_s`) and the channels that the radio towers name but the
   kit does not record (`itc_missing_channels`).
 - Tested on a desktop computer (amd64) with real recordings from two places: the new decoder found every message that the old one
